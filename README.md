@@ -4,7 +4,7 @@ Take the navigator’s seat aboard a modified Lockmart CM-88B Bison M-Class star
 
 **Nostromo** is a Herdr Desktop layout inspired by 1970s industrial science fiction. Your spaces are planets and your agents are their moons. Select a contact in the Navigation Panel to jump to its terminal, or open Activity beside Files and Changes to see what the crew is doing.
 
-Nostromo works with the agent CLIs Herdr recognizes. The demos feature Claude Code and Codex CLI, and the launcher also supports tools such as Pi and OpenCode. [Agent launcher and model support](GUIDE.md#inspect-a-space-and-launch-an-agent)
+Nostromo works with the agent CLIs Herdr recognizes. [Agent launcher and model support](GUIDE.md#inspect-a-space-and-launch-an-agent)
 
 [Watch the full flight demo (MP4)](media/space-to-agent.mp4?raw=1) · [Explore the feature clips](#explore-nostromo)
 
@@ -22,7 +22,7 @@ python3 install.py
 
 The installer checks both bundled mods, installs the layout, theme, artwork and shortcuts, and selects Nostromo if Herdr is running. If Herdr was closed, open it and select **MU/TH/UR** in **Settings → Look**. The command-line layout name is `nostromo`.
 
-The mods run local programs and can inspect files in the active workspace, including on a connected machine. On-demand model discovery calls installed agent CLIs. The local Codex CLI integration reads thread and receipt databases and shows message text when you inspect a pair. See the recipe for program and data access details. [Nostromo recipe](RECIPE.md#built-from)
+The mods run local programs and can inspect files in the active workspace, including on a connected machine. On-demand model discovery calls installed agent CLIs. The communications inspector uses local thread history and delivery receipts to show message text when you inspect a pair. See the recipe for program and data access details. [Nostromo recipe](RECIPE.md#built-from)
 
 ## Explore Nostromo
 
@@ -40,7 +40,7 @@ Center the current contact with **Cmd + Option + Enter**. Scroll or pinch to pul
 2. Keep **Cmd + Option** held and tap **Enter** again within about two seconds, without changing focus. **Space Details** opens with a wireframe globe, agent links, a 15-minute activity trace, and any cross-space exchanges. With a mouse or trackpad, scroll or pinch to zoom in until orbit lines appear (at least **1.5×**), then click a planet or moon to open the same view.
 3. Select an agent row or its moon in Space Details. Choose **INFO** to see its task, workspace, and recent name and space changes, or double-click the agent to jump to its terminal.
 
-![The Space Details wireframe globe rotates while a Claude Code agent travels in orbit beside its activity trace](media/space-details.webp)
+![The Space Details wireframe globe rotates while an agent travels in orbit beside its activity trace](media/space-details.webp)
 
 [Watch the Space Details globe (MP4)](media/space-details.mp4?raw=1)
 
@@ -54,7 +54,7 @@ Herdr's `hc send` works with any agent provider. Note the receiving terminal's a
 hc send --json t21 "The handoff is ready."
 ```
 
-To see Nostromo's amber tether and moving packet, run the command from a local Codex CLI agent to an agent in another space. Nostromo reads the confirmed send from the sender's local Codex history. Any agent CLI running in Herdr can receive the send, as Claude Code does in the demo.
+Nostromo animates the amber tether when it can read a confirmed cross-space send from a supported local sender. Any agent CLI running in Herdr can receive the message. [Sender requirements](GUIDE.md#inspect-a-space-and-launch-an-agent)
 
 If the moons are offscreen, zoom out and pan until you can see both. Click the pair beside **COMMS** to read the exchange or choose **↻ Replay** to watch the packet again. Use the counter to cycle between pairs. You can also inspect the pair under **Space Details → Cross-space links**. [More ways to connect agents](GUIDE.md#inspect-a-space-and-launch-an-agent)
 
@@ -66,7 +66,7 @@ If the moons are offscreen, zoom out and pan until you can see both. Click the p
 
 Press **Cmd + Option + A** or click the Activity icon next to Files and Changes. In **Agents**, watch the four lines of a working agent’s phosphor indicator dim one by one and relight together. **Timeline** shows the current space’s last 15 minutes of agent state changes. Click an agent to return to its terminal, or click **! INPUT** in the Navigation Panel to jump to an agent waiting for input.
 
-![Activity shows Claude Code and Codex CLI agents in the same roster, then the selected space’s fifteen-minute timeline](media/activity.webp)
+![Activity shows agents from multiple providers in one roster, then the selected space’s fifteen-minute timeline](media/activity.webp)
 
 [Watch Agents and Timeline in Activity (MP4)](media/activity.mp4?raw=1)
 
@@ -98,11 +98,11 @@ The command palette also offers **Orient Agent**, **Toggle Activity**, and **Rep
 
 [Watch the Space Details launcher (MP4)](media/agent-launch.mp4?raw=1)
 
-The launcher lists the agent CLIs installed on the selected machine. The clip shows Claude Code, Codex CLI, Pi, OpenCode, Cursor, Grok, Antigravity, and Hermes.
+The launcher lists the agent CLIs Herdr recognizes on the selected machine. The clip shows eight installed choices.
 
-Earth, Calpamos, and Alpha Caeli V each acquire a planet lock. Luna and LV-426 enter orbit as Codex CLI agents, and Alpha Caeli Vb joins them as a Claude Code agent. Watch their signals travel across all three tethers. The clips use scripted agents, sample model catalogs, and sample activity history in Herdr.
+Earth, Calpamos, and Alpha Caeli V each acquire a planet lock. Their agents Luna, LV-426, and Alpha Caeli Vb enter orbit. Watch their signals travel across all three tethers. The clips use scripted agents, sample model catalogs, and sample activity history in Herdr.
 
-![Nostromo creates three named spaces and acquires their Codex CLI and Claude Code agent moons](media/space-to-agent.webp)
+![Nostromo creates three named spaces and acquires their agent moons](media/space-to-agent.webp)
 
 ## Optional additions
 
