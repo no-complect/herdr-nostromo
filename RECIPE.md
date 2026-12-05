@@ -27,7 +27,7 @@ Nostromo puts you at the navigation console of a modified Lockmart CM-88B Bison 
 
 - Bind Ctrl+1–9 to spaces and Ctrl+Shift+1–9 to agents. On macOS, add Command+Option+1–9 for spaces and Ctrl+Option+1–9 for agents, with the corresponding 0 shortcut cycling contacts 10 and above. Command+Option+[ and ] cycle agents. Command+Option+F, C and A toggle Files, Changes and Activity. Command+Option+Enter centers the current contact. A second press on the same contact within about two seconds opens Space Details.
 
-- An accepted send between identifiable local Codex agents in different spaces opens a tether that stays up through idle turns. A heartbeat travels in both directions, and each accepted send animates a packet toward its recipient. Cycle active pairs at COMMS, then inspect an exchange or replay its latest sends. Stop link retracts the tether until another accepted send opens it.
+- An accepted send from a local Codex CLI agent to an identifiable agent in another space opens a tether that stays up through idle turns. The receiving agent can use any provider Herdr runs. A heartbeat travels in both directions, and each accepted send animates a packet toward its recipient. Cycle active pairs at COMMS, then inspect an exchange or replay its latest sends. Stop link retracts the tether until another accepted send opens it.
 
 ## Built from
 
