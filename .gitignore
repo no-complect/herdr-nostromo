@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+mods/*/node_modules/
+mods/*/jsconfig.json
+mods/*/*.d.ts
