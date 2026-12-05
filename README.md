@@ -94,7 +94,13 @@ The command palette also offers **Orient Agent**, **Toggle Activity**, and **Rep
 2. Choose an installed agent, then pick **Split right**, **Split down**, or **Expanded tab**.
 3. Pick a startup model or keep **Use agent default**, then select **Launch Agent**. Its moon appears in the Navigation Panel.
 
-Earth, Calpamos, and Alpha Caeli V each acquire a planet lock. Luna and LV-426 enter orbit as Codex CLI agents, and Alpha Caeli Vb joins them as a Claude Code agent. Watch their signals travel across all three tethers. The clips use scripted agents and sample activity history in Herdr.
+![From Space Details, Start Agent opens a chooser for the agent CLI, pane placement, and startup model](media/agent-launch.webp)
+
+[Watch the Space Details launcher (MP4)](media/agent-launch.mp4?raw=1)
+
+The launcher lists the agent CLIs installed on the selected machine. The clip shows Claude Code, Codex CLI, Pi, OpenCode, Cursor, Grok, Antigravity, and Hermes.
+
+Earth, Calpamos, and Alpha Caeli V each acquire a planet lock. Luna and LV-426 enter orbit as Codex CLI agents, and Alpha Caeli Vb joins them as a Claude Code agent. Watch their signals travel across all three tethers. The clips use scripted agents, sample model catalogs, and sample activity history in Herdr.
 
 ![Nostromo creates three named spaces and acquires their Codex CLI and Claude Code agent moons](media/space-to-agent.webp)
 
