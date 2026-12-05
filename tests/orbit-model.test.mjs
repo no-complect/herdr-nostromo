@@ -13,6 +13,7 @@ import {
 } from "../mods/muthur-agents/details-terrain.js";
 
 const { Field } = await import("../mods/muthur-agents/field.js");
+const { flightMotion, mark, ringPaths } = await import("../mods/muthur-agents/orbit-drawing.js");
 const { OrbitContext, contextTarget, contextLabel } =
   await import("../mods/muthur-agents/orbit-context.js");
 const { programIcon } = await import("../mods/muthur-agents/provider-icon.js");
@@ -60,6 +61,27 @@ test("camera zoom preserves the point under the cursor before reaching the pan b
   const edge = { x: camera.x, y: camera.y };
   assert.equal(camera.panBy(100, -100), false);
   assert.deepEqual({ x: camera.x, y: camera.y }, edge);
+});
+
+test("both halves of a planet ring follow its center throughout camera zoom", () => {
+  const rings = { kind: "ice", tilt: 0.2, radius: 144 };
+  const contact = { kind: "space", id: "ringed", code: "S1", name: "Ringed planet" };
+  const point = { x: 300, y: 230, spriteSize: 120, scale: 2.45, shape: 3, opacity: 1, rings };
+  const body = mark(contact, point, true, true, {}, flightMotion, ringPaths(rings), false, false);
+  const ringHalves = body.items.filter((child) => child.items?.some((layer) => layer.props.vertices));
+  assert.equal(ringHalves.length, 2);
+
+  const pixels = (length, size) =>
+    typeof length === "string" ? (parseFloat(length) * size) / 100 : length;
+  for (const size of [48, 84, 120]) {
+    for (const ring of ringHalves) {
+      const diameter = pixels(ring.props.size[0], size);
+      for (const axis of ["left", "top"]) {
+        const center = pixels(ring.props[axis][0], size) + diameter / 2;
+        assert.ok(Math.abs(center - size / 2) < 1e-6, `${axis} center at size ${size}`);
+      }
+    }
+  }
 });
 
 test("orbit acquisition keeps each phase on schedule and ignores a cancelled timer", (t) => {

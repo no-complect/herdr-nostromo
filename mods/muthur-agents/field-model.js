@@ -495,9 +495,9 @@ export class ScopeCamera {
     return true;
   }
 
-  centerOn(point, w, h) {
+  centerOn(point, w, h, scale = Math.max(this.scale, 2.45)) {
     const position = scopePosition(point, w, h, 1 / (1 + point.depth));
-    this.scale = Math.max(this.scale, 2.45);
+    this.scale = scale;
     this.x = 0.5 - this.scale * position.x;
     this.y = 0.5 - this.scale * position.y;
   }

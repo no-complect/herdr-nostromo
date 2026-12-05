@@ -379,8 +379,17 @@ export class Field {
     cx.notify();
   }
 
+  beginSpaceArrival(active, pane, contact) {
+    if (!active || !this.depth.lanes.size || this.depth.lanes.has(active.id)) return;
+
+    this.arrivingSpace = { id: active.id, pane, contact };
+    this.lock = { kind: "space", id: active.id };
+  }
+
   track(active, focus, local) {
     const observed = focusLock(active, focus, local);
+    const contact = observed?.kind === "space" ? null : observed;
+    const pane = contact || (active && focus?.space === active.id) ? focus?.pane : null;
     const focusId = JSON.stringify([
       active?.id,
       focus?.tab,
@@ -394,23 +403,44 @@ export class Field {
       this.lastIntent = intent.token;
       this.pending = intent;
       this.orientRequested = false;
+      this.arrivingSpace = null;
+    }
+    const arrival = this.arrivingSpace;
+    if (arrival) {
+      const changedPane = pane && arrival.pane && pane !== arrival.pane;
+      const changedContact =
+        contact &&
+        arrival.contact &&
+        (contact.kind !== arrival.contact.kind || contact.id !== arrival.contact.id);
+      if (arrival.id !== active?.id || changedPane || changedContact) {
+        this.arrivingSpace = null;
+      } else {
+        // The initial pane and its contact can be reported on separate frames.
+        arrival.pane ??= pane;
+        arrival.contact ??= contact;
+      }
     }
     if (focusId !== this.lastFocus) {
       // A newly mounted scope can already have a terminal focused by Next Agent.
       const atSpaceEntry = this.lastFocus === undefined && active && observed?.kind !== "agent";
-      this.lock = atSpaceEntry ? { kind: "space", id: active.id } : observed;
+      if (!this.arrivingSpace)
+        this.lock = atSpaceEntry ? { kind: "space", id: active.id } : observed;
       this.lastFocus = focusId;
     }
     // A space switch can land on an agent. Keep the explicitly acquired space
     // locked until a subsequent focus change. Never lock a stale/no-longer-live target.
     const want = this.pending;
-    if (!want) return;
+    if (!want) {
+      this.beginSpaceArrival(active, pane, contact);
+      return;
+    }
     if (want.kind === "new-space") {
       if (Date.now() - Number(want.token.split("/")[0]) > 12000) this.pending = null;
       else if (active && !want.existing.includes(active.id)) {
         this.lock = { kind: "space", id: active.id };
         if (focus?.space === active.id && observed && observed.kind !== "space") {
           this.pending = null;
+          this.beginSpaceArrival(active, pane, contact);
           return true;
         }
       }
@@ -614,19 +644,22 @@ export class Field {
     );
     const target = points.get(lock);
     const ready = !this.pending && !this.scan;
-    const orient = ready && this.orientRequested && target && !target.passing;
+    const followingNewPlanet = this.acquireCamera && lock?.id === this.arrivingSpace?.id;
+    const centerTarget =
+      ready && target && !target.passing && (this.orientRequested || followingNewPlanet);
     const { x, y } = this.camera;
-    if (orient) {
-      this.camera.centerOn(target, w, h);
+    if (centerTarget) {
+      this.camera.centerOn(target, w, h, this.orientRequested ? undefined : this.camera.scale);
       this.wheelUntil = 0;
     }
-    this.camera.project(points, w, h, ready && !orient && this.acquireCamera && target);
+    this.camera.project(points, w, h, ready && !centerTarget && this.acquireCamera && target);
     if (ready) {
       this.acquireCamera = false;
       this.orientRequested = false;
     }
     this.startScan(target, w, h, cx);
-    if (!checking() && (orient || x !== this.camera.x || y !== this.camera.y)) this.beginFlight(cx);
+    if (!checking() && (centerTarget || x !== this.camera.x || y !== this.camera.y))
+      this.beginFlight(cx);
     this.scheduleAcquisition(cx);
     this.scheduleMoonWaypoints(points, cx);
     const now = Date.now();
@@ -647,7 +680,10 @@ export class Field {
     const motionFor = sharedFrame || dragging ? () => null : targetMotion;
     const stage = checking() ? lockStage.nameplate : this.lockStage;
     const showVectors = ready && !this.flying && stage >= lockStage.vectors;
-    if (showVectors) this.sweepTethers(1, now);
+    if (showVectors) {
+      this.arrivingSpace = null;
+      this.sweepTethers(1, now);
+    }
     const inspect = showVectors && this.camera.scale >= 1.5;
     const acquirePulse = pulse || stage === lockStage.vectors;
     const visible = [...points.keys()].filter((c) => !points.get(c).passing);
@@ -699,6 +735,8 @@ export class Field {
         parent = planets.get(c.space);
       if (!parent || !onGlass(point)) continue;
       if (c.terminal) {
+        if (!showVectors) continue;
+
         const cursor = terminalCursor(c, point, parent, motionFor(point), c === lock);
         if (c === lock) focusedPane = cursor;
         else paneBadges.push(cursor);

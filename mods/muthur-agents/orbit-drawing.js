@@ -1015,6 +1015,10 @@ export function ringPaths({ kind, tilt }) {
 
 function paintRing(paths, { kind, radius }, front, size) {
   const ink = kind === "ice" ? "#91b7b8" : "#ae9873";
+  // Resolve the ring against the planet's current animated size on each frame.
+  const radiusFraction = radius / size;
+  const inset = `${(0.5 - radiusFraction) * 100}%`;
+  const diameter = `${radiusFraction * 200}%`;
   const stroke = (path, alpha) =>
     window
       .paint_path(path, ink + alpha)
@@ -1023,9 +1027,9 @@ function paintRing(paths, { kind, radius }, front, size) {
       .size_full();
   return div()
     .absolute()
-    .left(size / 2 - radius)
-    .top(size / 2 - radius)
-    .size(radius * 2)
+    .left(inset)
+    .top(inset)
+    .size(diameter)
     .child(stroke(paths.halo, front ? "19" : "0f"))
     .child(stroke(paths.mist, front ? "24" : "18"))
     .child(stroke(paths.grains, front ? "48" : "2a"));
