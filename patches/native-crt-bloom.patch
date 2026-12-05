@@ -1,0 +1,85 @@
+--- a/src/terminal.rs
++++ b/src/terminal.rs
+@@ -1955,6 +1955,44 @@
+     let _ = line.paint(origin, metrics.size.height, TextAlign::Left, None, window, cx);
+ }
+ 
++// Paint the broad, dim part of the phosphor response before drawing the
++// original glyphs. Their shapes, colors and subpixel positions stay intact.
++fn paint_phosphor(line: &ShapedLine, origin: Point<Pixels>, metrics: CellMetrics, color: Hsla, window: &mut Window) {
++    let intensity = ((color.l - 0.28) / 0.44).clamp(0.0, 1.0);
++    if intensity < 0.05 {
++        return;
++    }
++
++    let baseline = origin + point(metrics.glyph_x, metrics.baseline);
++    let samples = [
++        (-0.7, 0.0, 0.15),
++        (0.7, 0.0, 0.15),
++        (0.0, -0.7, 0.15),
++        (0.0, 0.7, 0.15),
++        (-1.4, -1.2, 0.045),
++        (1.4, -1.2, 0.045),
++        (-1.4, 1.2, 0.045),
++        (1.4, 1.2, 0.045),
++    ];
++    for run in &line.runs {
++        for glyph in &run.glyphs {
++            if glyph.is_emoji || line.text.as_bytes().get(glyph.index) == Some(&b' ') {
++                continue;
++            }
++            for (x, y, gain) in samples {
++                let at = baseline + glyph.position + point(px(x), px(y));
++                let _ = window.paint_glyph(at, run.font_id, glyph.id, line.font_size, color.opacity(gain * intensity));
++            }
++        }
++    }
++}
++
++fn phosphor_enabled() -> bool {
++    static ENABLED: std::sync::LazyLock<bool> =
++        std::sync::LazyLock::new(|| std::env::var_os("HERDR_CRT_BLOOM").is_some_and(|value| value == "1"));
++    *ENABLED
++}
++
+ // Force-width shaping moves glyph origins, but does not resize fallback glyphs.
+ fn fallback_size(c: &vt::Cell, font: &Font, width: Pixels, ts: &gpui::WindowTextSystem) -> Option<Pixels> {
+     if c.wide || c.text.is_ascii() {
+@@ -2235,6 +2273,16 @@
+             let highlight = crate::settings::color("accent").opacity(opacity);
+             let b = Bounds::new(at(start, y), size(cell.width * (end - start) as f32, cell.height));
+             window.paint_quad(fill(snap_box(b), highlight));
++        }
++    }
++    let phosphor = phosphor_enabled();
++    if phosphor {
++        for (y, (row, ops, _)) in painted.iter().enumerate() {
++            for op in ops {
++                if let RowOp::Text { x, line } = op {
++                    paint_phosphor(line, at(*x, y), metrics, cell_color(&row[*x]), window);
++                }
++            }
+         }
+     }
+     for (y, (_, ops, _)) in painted.iter().enumerate() {
+@@ -2318,6 +2366,20 @@
+         let w = cell.width * if wide { 2.0 } else { 1.0 };
+         let color = hsla(cur.color);
+         let p = at(x, y);
++        if phosphor && focused {
++            let glow_bounds = match cur.shape {
++                CursorShape::Bar => Bounds::new(p, size(px(2.0), cell.height)),
++                CursorShape::Underline => Bounds::new(p + point(px(0.0), cell.height - px(2.0)), size(w, px(2.0))),
++                _ => Bounds::new(p, size(w, cell.height)),
++            };
++            window.paint_drop_shadows(snap_box(glow_bounds), Corners::default(), &[gpui::BoxShadow {
++                color: color.opacity(0.59),
++                blur_radius: px(4.0),
++                spread_radius: px(1.0),
++                offset: Point::default(),
++                inset: false,
++            }]);
++        }
+         match (focused, cur.shape) {
+             (true, CursorShape::Block) => {
+                 window.paint_quad(fill(snap_box(Bounds::new(p, size(w, cell.height))), color));
