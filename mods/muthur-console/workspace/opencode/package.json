@@ -1,0 +1,7 @@
+{
+  "name": "nostromo-workspace",
+  "type": "module",
+  "exports": {
+    "./tui": "./tui.js"
+  }
+}
