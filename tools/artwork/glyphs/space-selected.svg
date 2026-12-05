@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="-4 -4 32 32">
+  <defs>
+    <g id="sign" fill="currentColor"><path d="M2.5 7.5v7l4 4h11l4-4v-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="12" cy="10.5" r="3.4"/></g>
+    <filter id="broad" x="-75%" y="-75%" width="250%" height="250%"><feGaussianBlur stdDeviation="2.36"/><feComponentTransfer><feFuncA type="linear" slope="1.23"/></feComponentTransfer></filter>
+    <filter id="near" x="-75%" y="-75%" width="250%" height="250%"><feGaussianBlur stdDeviation=".88"/></filter>
+  </defs>
+  <use xlink:href="#sign" color="#00fa52" filter="url(#broad)"/>
+  <use xlink:href="#sign" color="#00fa52" filter="url(#near)" opacity=".95"/>
+  <use xlink:href="#sign" color="#dcffed"/>
+</svg>
