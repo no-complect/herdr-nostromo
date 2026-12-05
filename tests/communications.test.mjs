@@ -1167,6 +1167,88 @@ test("a new active planet appears at its own bearing before the scope flies to i
   assert.ok(planet.transitions.left, "the planet was mounted before the camera started moving");
 });
 
+for (const change of [
+  "split during scan",
+  "split during flight",
+  "agent in the same pane",
+  "first pane reported late",
+]) {
+  test(`planet acquisition handles ${change} without losing focus`, (t) => {
+    const previousFocus = host.focused;
+    host.focused = {};
+    t.after(() => {
+      host.focused = previousFocus;
+    });
+    host.agents = [];
+    const [origin, destination] = host.spaces;
+    const [, originalPane] = host.panes;
+    host.spaces = [origin];
+    const field = new Field();
+    field.frame.w = 900;
+    const view = {
+      ...cx,
+      timer: { after: (_delay, callback) => ({ fire: () => callback(view), cancel() {} }) },
+    };
+    const render = () => field.render(view);
+    const focus = (pane) => {
+      host.focused = { space: destination.id, ...pane };
+    };
+
+    render();
+    origin.active = false;
+    destination.active = true;
+    host.spaces.push(destination);
+    if (change !== "first pane reported late") focus(originalPane);
+    render();
+    const initialScan = field.scan;
+    assert.ok(initialScan?.timer);
+
+    if (change === "split during flight") {
+      field.scan.timer.fire();
+      field.scan.timer.fire();
+      render();
+      assert.ok(field.flying);
+    }
+
+    let expected;
+    if (change === "first pane reported late") {
+      focus(originalPane);
+      expected = { kind: "space", id: destination.id };
+    } else if (change === "agent in the same pane") {
+      host.agents = [
+        {
+          address: originalPane.terminal,
+          app: "pi",
+          title: "Survey agent",
+          pane: originalPane.pane,
+          space: destination.id,
+          tab: originalPane.tab,
+          status: "idle",
+        },
+      ];
+      expected = { kind: "agent", id: originalPane.terminal };
+    } else {
+      const split = { pane: "second", terminal: "t20", tab: originalPane.tab };
+      host.panes.push(split);
+      focus(split);
+      expected = { kind: "pane", id: split.pane };
+    }
+    render();
+    assert.deepEqual(field.lock, expected);
+    if (change === "first pane reported late") assert.equal(field.scan, initialScan);
+
+    for (let step = 0; step < 12; step++) {
+      const timer = field.scan?.timer ?? field.cameraTimer ?? field.lockTimer;
+      if (!timer) break;
+
+      timer.fire();
+      render();
+    }
+    assert.ok(!field.scan && !field.flying && !field.arrivingSpace);
+    assert.deepEqual(field.lock, expected);
+  });
+}
+
 test("dragging empty glass pans both axes at pointer speed and releasing outside ends the drag", () => {
   const field = new Field();
   field.depth.order = [];
