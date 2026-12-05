@@ -1,0 +1,31 @@
+{
+  "place": "none",
+  "title": "MU/TH/UR Agents",
+  "palette": [
+    {
+      "title": "Toggle Navigation Scope",
+      "command": "muthur-agents.toggle-scope",
+      "words": "local orbit sidebar rail"
+    },
+    {
+      "title": "Toggle Activity",
+      "command": "muthur-agents.toggle-activity",
+      "words": "timeline agent state inspector"
+    },
+    {
+      "title": "Orient Agent",
+      "command": "muthur-agents.orient-once",
+      "words": "local orbit center zoom location"
+    },
+    {
+      "title": "Replay Cross-Space Sends",
+      "command": "muthur-agents.replay-comms",
+      "words": "communications scope agent traffic"
+    },
+    {
+      "title": "Inspect Cross-Space Exchange",
+      "command": "muthur-agents.inspect-comms",
+      "words": "communications scope messages handoffs"
+    }
+  ]
+}
