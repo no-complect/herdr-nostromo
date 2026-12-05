@@ -4,6 +4,8 @@ Take the navigator’s seat aboard a modified Lockmart CM-88B Bison M-Class star
 
 **Nostromo** is a Herdr Desktop layout inspired by 1970s industrial science fiction. Your spaces are planets and your agents are their moons. Select a contact in the Navigation Panel to jump to its terminal, or open Activity beside Files and Changes to see what the crew is doing.
 
+[Watch the 33-second flight demo (MP4)](media/space-to-agent.mp4?raw=1) · [Explore the feature clips](#explore-nostromo)
+
 ![Nostromo promotional artwork showing the Navigation Panel on a retro spacecraft console](preview.png)
 
 ## Install
@@ -22,15 +24,25 @@ The mods run local programs and can inspect files in the active workspace, inclu
 
 ## Explore Nostromo
 
-### Navigate and open Space Details
+### Fly the Navigation Panel
+
+Center the current contact with **Cmd + Option + Enter**. Scroll or pinch to pull back and watch the starfield open up. Nearby nebular debris slides faster than the distant stars, and moons pass in front of or behind their planets.
+
+![The view pulls back from a ringed planet and its agent moon as the stars and debris move at different speeds](media/navigation-parallax.webp)
+
+[Watch the Navigation Panel fly-out (MP4)](media/navigation-parallax.mp4?raw=1)
+
+### Open Space Details
 
 1. Focus a space by clicking its planet at normal zoom or pressing **Ctrl + 1–9**. To zoom in on the planet, focus a shell in that space and press **Cmd + Option + Enter** on macOS. With an agent focused, the same shortcut centers and zooms in on its moon.
 2. Keep **Cmd + Option** held and tap **Enter** again within about two seconds, without changing focus. **Space Details** opens with a wireframe globe, agent links, a 15-minute activity trace, and any cross-space exchanges. With a mouse or trackpad, scroll or pinch to zoom in until orbit lines appear (at least **1.5×**), then click a planet or moon to open the same view.
 3. Select an agent row or its moon in Space Details. Choose **INFO** to see its task, workspace, and recent name and space changes, or double-click the agent to jump to its terminal.
 
-![Space Details for Flight Control shows a wireframe globe, its agents, and their activity traces](media/space-details.webp)
+![The Space Details wireframe globe rotates while an agent travels in orbit beside its activity trace](media/space-details.webp)
 
-Drag the empty starfield to pan. Nearby debris moves faster than distant stars, and moons pass in front of or behind their planets. When you focus a contact, its reticle flashes, a line extends toward its label, and the nameplate lights up.
+[Watch the Space Details globe (MP4)](media/space-details.mp4?raw=1)
+
+Drag the empty starfield to pan. When you focus a contact, its reticle flashes, a line extends toward its label, and the nameplate lights up.
 
 ### Watch agents communicate across spaces
 
@@ -44,13 +56,17 @@ To see Nostromo's amber tether and moving packet, ask a local Codex agent to run
 
 If the moons are offscreen, zoom out and pan until you can see both. Click the pair beside **COMMS** to read the exchange or choose **↻ Replay** to watch the packet again. Use the counter to cycle between pairs. You can also inspect the pair under **Space Details → Cross-space links**. [More ways to connect agents](GUIDE.md#inspect-a-space-and-launch-an-agent)
 
-![A bright packet crosses an amber tether between two agent moons, with Replay at the bottom](media/cross-space-links.webp)
+![Three amber tethers light up as message packets travel between agent moons in different spaces](media/cross-space-links.webp)
+
+[Watch the cross-space message exchange (MP4)](media/cross-space-links.mp4?raw=1)
 
 ### Check agent activity
 
 Press **Cmd + Option + A** or click the Activity icon next to Files and Changes. In **Agents**, watch the four lines of a working agent’s phosphor indicator dim one by one and relight together. **Timeline** shows the current space’s last 15 minutes of agent state changes. Click an agent to return to its terminal, or click **! INPUT** in the Navigation Panel to jump to an agent waiting for input.
 
-![The Activity inspector shows provider icons and a working agent's four-line phosphor indicator](media/activity.webp)
+![Activity shows pulsing working indicators and then the selected space’s fifteen-minute timeline](media/activity.webp)
+
+[Watch Agents and Timeline in Activity (MP4)](media/activity.mp4?raw=1)
 
 ## Keyboard shortcuts
 
@@ -75,6 +91,10 @@ The command palette also offers **Orient Agent**, **Toggle Activity**, and **Rep
 1. Open **Space Details** for the target space and choose **+ Start Agent**.
 2. Choose an installed agent, then pick **Split right**, **Split down**, or **Expanded tab**.
 3. Pick a startup model or keep **Use agent default**, then select **Launch Agent**. Its moon appears in the Navigation Panel.
+
+Earth, Calpamos, and Alpha Caeli V each acquire a planet lock. Watch their agents Luna, LV-426, and Alpha Caeli Vb enter orbit and exchange messages in both directions across all three tethers. The clips use scripted agents and sample activity history in Herdr.
+
+![Nostromo creates three named spaces and acquires their agent moons as each nameplate lights up](media/space-to-agent.webp)
 
 ## Optional additions
 
