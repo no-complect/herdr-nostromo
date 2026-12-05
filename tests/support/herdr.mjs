@@ -81,6 +81,11 @@ export const PathBuilder = {
         return this.line_to(x, y);
       },
 
+      cubic_bezier_to(x, y) {
+        points.push([x, y]);
+        return this;
+      },
+
       close() {
         return this;
       },

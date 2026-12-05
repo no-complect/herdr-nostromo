@@ -614,19 +614,22 @@ export class Field {
     );
     const target = points.get(lock);
     const ready = !this.pending && !this.scan;
-    const orient = ready && this.orientRequested && target && !target.passing;
+    const followingNewPlanet = this.acquireCamera && lock?.id === this.arrivingSpace;
+    const centerTarget =
+      ready && target && !target.passing && (this.orientRequested || followingNewPlanet);
     const { x, y } = this.camera;
-    if (orient) {
-      this.camera.centerOn(target, w, h);
+    if (centerTarget) {
+      this.camera.centerOn(target, w, h, this.orientRequested ? undefined : this.camera.scale);
       this.wheelUntil = 0;
     }
-    this.camera.project(points, w, h, ready && !orient && this.acquireCamera && target);
+    this.camera.project(points, w, h, ready && !centerTarget && this.acquireCamera && target);
     if (ready) {
       this.acquireCamera = false;
       this.orientRequested = false;
     }
     this.startScan(target, w, h, cx);
-    if (!checking() && (orient || x !== this.camera.x || y !== this.camera.y)) this.beginFlight(cx);
+    if (!checking() && (centerTarget || x !== this.camera.x || y !== this.camera.y))
+      this.beginFlight(cx);
     this.scheduleAcquisition(cx);
     this.scheduleMoonWaypoints(points, cx);
     const now = Date.now();
@@ -647,7 +650,10 @@ export class Field {
     const motionFor = sharedFrame || dragging ? () => null : targetMotion;
     const stage = checking() ? lockStage.nameplate : this.lockStage;
     const showVectors = ready && !this.flying && stage >= lockStage.vectors;
-    if (showVectors) this.sweepTethers(1, now);
+    if (showVectors) {
+      this.arrivingSpace = null;
+      this.sweepTethers(1, now);
+    }
     const inspect = showVectors && this.camera.scale >= 1.5;
     const acquirePulse = pulse || stage === lockStage.vectors;
     const visible = [...points.keys()].filter((c) => !points.get(c).passing);
@@ -699,6 +705,8 @@ export class Field {
         parent = planets.get(c.space);
       if (!parent || !onGlass(point)) continue;
       if (c.terminal) {
+        if (!showVectors) continue;
+
         const cursor = terminalCursor(c, point, parent, motionFor(point), c === lock);
         if (c === lock) focusedPane = cursor;
         else paneBadges.push(cursor);
@@ -987,7 +995,14 @@ export class Field {
     if (this.bearings.update(items, incomplete))
       localStorage.setItem("orbit-bearings", JSON.stringify([...this.bearings.slots]));
     const focus = focused();
+    const priorIntent = this.lastIntent;
     const acquired = this.track(active, focus, items);
+    if (this.arrivingSpace !== active?.id || this.lastIntent !== priorIntent) this.arrivingSpace = null;
+    if (active && !this.pending && this.depth.lanes.size && !this.depth.lanes.has(active.id))
+      this.arrivingSpace = active.id;
+    // Let the new planet mount at its bearing before its terminal focus can recenter the scope.
+    if (this.arrivingSpace) this.lock = { kind: "space", id: this.arrivingSpace };
+
     const target = items.find((c) => c.kind === this.lock?.kind && c.id === this.lock?.id);
     const pending = this.pending;
     const commandSpace =

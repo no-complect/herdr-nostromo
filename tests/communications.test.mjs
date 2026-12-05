@@ -15,6 +15,7 @@ const { WorkspacePanels, toggleWorkspacePanel } =
   await import("../mods/muthur-agents/workspace-panel.js");
 const { CrossSpaceComms } = await import("../mods/muthur-agents/comms.js");
 const { commRoutes, SendTraffic, transitMs } = await import("../mods/muthur-agents/comms-model.js");
+const { selectOrbitContact } = await import("../mods/muthur-agents/orbit-navigation.js");
 const A = "t3",
   B = "t5";
 const receipt = (source = A, dest = B, at = 1000, turn = 12) => ({
@@ -1046,6 +1047,124 @@ test("a bare terminal space has a planet and a blinking cursor; multiple termina
       assert.ok(marker.props.on_click);
     }
   }
+});
+
+test("terminal cursors close during planet acquisition and blink again on arrival", (t) => {
+  host.agents = [];
+  const previousFocus = host.focused;
+  host.focused = {};
+  t.after(() => {
+    host.focused = previousFocus;
+  });
+  const [origin, destination] = host.spaces;
+  const [originPane, destinationPane] = host.panes;
+  const field = new Field();
+  field.frame.w = 900;
+  const view = {
+    ...cx,
+    timer: { after: (_delay, callback) => ({ fire: () => callback(view), cancel() {} }) },
+  };
+  const render = () => field.render(view);
+  const cursor = (tree, pane) => byId(tree, "orbit-cursor-" + pane.pane);
+  const select = (space) => {
+    origin.active = space === origin;
+    destination.active = space === destination;
+    selectOrbitContact("space", space.id, true);
+    return render();
+  };
+
+  render();
+  field.lockTimer.fire();
+  const idle = render();
+  assert.ok(cursor(idle, originPane)?.props.loop);
+  assert.ok(cursor(idle, destinationPane)?.props.loop);
+
+  const scanning = select(destination);
+  assert.ok(field.scan?.timer);
+  assert.equal(cursor(scanning, originPane), undefined);
+  assert.equal(cursor(scanning, destinationPane), undefined);
+
+  field.scan.timer.fire();
+  field.scan.timer.fire();
+  const traveling = render();
+  assert.ok(field.flying);
+  assert.ok(byId(traveling, "contact-space-" + destination.id));
+  assert.equal(cursor(traveling, destinationPane), undefined);
+
+  const interruptedFlight = field.cameraTimer;
+  select(origin);
+  field.scan.timer.fire();
+  field.scan.timer.fire();
+  render();
+  interruptedFlight.fire();
+  assert.ok(field.flying);
+  assert.equal(cursor(render(), originPane), undefined);
+
+  field.cameraTimer.fire();
+  const landed = render();
+  const marker = byId(landed, "orbit-terminal-" + originPane.pane);
+  assert.ok(marker.props.on_click);
+  assert.ok(cursor(marker, originPane)?.props.loop);
+});
+
+test("a new active planet appears at its own bearing before the scope flies to it", (t) => {
+  const previousFocus = host.focused;
+  host.focused = {};
+  t.after(() => {
+    host.focused = previousFocus;
+  });
+  host.agents = [];
+  const [origin, destination] = host.spaces;
+  const [, destinationPane] = host.panes;
+  host.spaces = [origin];
+  const field = new Field();
+  field.frame.w = 900;
+  const view = {
+    ...cx,
+    timer: { after: (_delay, callback) => ({ fire: () => callback(view), cancel() {} }) },
+  };
+  const render = () => field.render(view);
+  const center = (tree, space) => {
+    const { props } = byId(tree, "contact-space-" + space.id);
+    return [props.left[0] + props.size[0] / 2, props.top[0] + props.size[0] / 2];
+  };
+  const finishScan = () => {
+    field.scan.timer.fire();
+    field.scan.timer.fire();
+    return render();
+  };
+
+  render();
+  selectOrbitContact("space", origin.id, true);
+  render();
+  finishScan();
+  field.cameraTimer.fire();
+  const originalCenter = center(render(), origin);
+  const zoom = field.camera.scale;
+
+  origin.active = false;
+  destination.active = true;
+  host.spaces.push(destination);
+  host.focused = { space: destination.id, pane: destinationPane.pane };
+  const appeared = render();
+  const scan = field.scan;
+  assert.ok(scan?.timer, "a new pane must still acquire its planet");
+  assert.deepEqual(center(appeared, origin), originalCenter);
+  const bearing = center(appeared, destination);
+  assert.ok(Math.hypot(bearing[0] - originalCenter[0], bearing[1] - originalCenter[1]) > 50);
+
+  // Herdr can report the terminal and tab after it first reports the new Space.
+  host.focused = { ...host.focused, tab: destinationPane.tab, terminal: destinationPane.terminal };
+  render();
+  assert.equal(field.scan, scan);
+  assert.ok(field.flying === false);
+
+  const traveling = finishScan();
+  assert.ok(field.flying);
+  assert.equal(field.camera.scale, zoom);
+  assert.deepEqual(center(traveling, destination), originalCenter);
+  const planet = byId(traveling, "contact-space-" + destination.id);
+  assert.ok(planet.transitions.left, "the planet was mounted before the camera started moving");
 });
 
 test("dragging empty glass pans both axes at pointer speed and releasing outside ends the drag", () => {
