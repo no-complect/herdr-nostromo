@@ -1,0 +1,184 @@
+{
+  "id": "root",
+  "type": "column",
+  "options": {
+    "helpers": {
+      "kind": "choice",
+      "label": "Helpers",
+      "description": "How an agent's helpers start in the Activity list. Your own folds are kept.",
+      "default": "show",
+      "choices": [
+        { "value": "show", "label": "Shown" },
+        { "value": "folded", "label": "Folded" }
+      ]
+    }
+  },
+  "titlebar": "none",
+  "traffic_lights": [12, 16],
+  "background": "canvas",
+  "terminal_padding": [12, 10],
+  "children": [
+    {
+      "id": "screens",
+      "type": "row",
+      "resizable": true,
+      "children": [
+        {
+          "id": "sidebar",
+          "type": "column",
+          "size": {
+            "px": 304
+          },
+          "min": 44,
+          "max": 480,
+          "background": "chrome",
+          "resizable": false,
+          "children": [
+            {
+              "id": "brand",
+              "type": "block",
+              "size": {
+                "px": 37
+              },
+              "window_drag": true,
+              "content": {
+                "mod": "muthur-console",
+                "props": {
+                  "station": "mast"
+                }
+              }
+            },
+            {
+              "id": "field",
+              "type": "block",
+              "content": {
+                "mod": "muthur-agents",
+                "props": {
+                  "station": "field"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "type": "column",
+          "resizable": false,
+          "background": {
+            "image": "mods/muthur-console/pixels/phosphor-glass.png",
+            "fit": "cover"
+          },
+          "children": [
+            {
+              "id": "work-body",
+              "type": "row",
+              "padding": 5,
+              "background": "#0107035c",
+              "children": [
+                {
+                  "id": "main",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "gap": 4,
+                      "radius": 1,
+                      "lone": true,
+                      "border": {
+                        "width": 1,
+                        "color": "#435954"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "#66c377"
+                      },
+                      "header": {
+                        "content": {
+                          "mod": "muthur-console",
+                          "props": {
+                            "station": "pane",
+                            "panel_tools": true
+                          }
+                        },
+                        "height": 32,
+                        "position": "top",
+                        "reveal": "always"
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "panel",
+                  "type": "column",
+                  "hidden": true,
+                  "size": {
+                    "px": 368
+                  },
+                  "min": 280,
+                  "max": 900,
+                  "children": [
+                    {
+                      "id": "panel-body",
+                      "type": "stack",
+                      "active": "files",
+                      "children": [
+                        {
+                          "id": "files",
+                          "type": "block",
+                          "content": {
+                            "mod": "muthur-console",
+                            "props": { "station": "files" }
+                          }
+                        },
+                        {
+                          "id": "changes",
+                          "type": "block",
+                          "content": {
+                            "mod": "muthur-console",
+                            "props": { "station": "changes" }
+                          }
+                        },
+                        {
+                          "id": "activity",
+                          "type": "block",
+                          "content": {
+                            "mod": "muthur-agents",
+                            "props": { "station": "activity" }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "divider": {
+        "width": 1,
+        "color": "border"
+      }
+    },
+    {
+      "id": "workspace-controls",
+      "type": "block",
+      "size": {
+        "px": 0
+      },
+      "content": {
+        "mod": "muthur-agents",
+        "props": {
+          "station": "status"
+        }
+      }
+    }
+  ],
+  "title": "MU/TH/UR",
+  "theme": "nostromo",
+  "preview": "layouts/nostromo.png",
+  "font": "Departure Mono",
+  "ui_font": "Departure Mono",
+  "terminal_line_height": 1.05,
+  "terminal_opacity": 0
+}
