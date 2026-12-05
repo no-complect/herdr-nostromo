@@ -34,14 +34,15 @@ Drag the empty starfield to pan. Nearby debris moves faster than distant stars, 
 
 ### Watch agents communicate across spaces
 
-1. Open two local Codex sessions in different spaces. Note the receiving agent’s terminal address in its pane header, such as `t21`.
-2. Ask the sending Codex agent to run the following command, substituting the receiver’s address.
+Herdr's `hc send` works with any agent provider. Note the receiving terminal's address in its pane header and use it in place of `t21`. The `--json` flag returns the receipt as JSON.
 
-   ```sh
-   hc send --json t21 "The handoff is ready."
-   ```
+```sh
+hc send --json t21 "The handoff is ready."
+```
 
-3. When Herdr confirms the send, look for the pulsing amber tether and the bright packet inside it. If the moons are offscreen, zoom out and pan until you can see both. In the Navigation Panel, click the pair beside **COMMS** to read the exchange or select **↻ Replay** to watch the packet again. Use the counter to cycle between several pairs. You can also inspect the pair under **Space Details → Cross-space links**. [More ways to connect agents](GUIDE.md#inspect-a-space-and-launch-an-agent)
+To see Nostromo's amber tether and moving packet, ask a local Codex agent to run the command for a live agent in another space. Nostromo reads the confirmed send from the sender's local Codex history. The receiving agent can use any provider Herdr runs.
+
+If the moons are offscreen, zoom out and pan until you can see both. Click the pair beside **COMMS** to read the exchange or choose **↻ Replay** to watch the packet again. Use the counter to cycle between pairs. You can also inspect the pair under **Space Details → Cross-space links**. [More ways to connect agents](GUIDE.md#inspect-a-space-and-launch-an-agent)
 
 ![A bright packet crosses an amber tether between two agent moons, with Replay at the bottom](media/cross-space-links.webp)
 
