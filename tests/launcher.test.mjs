@@ -51,6 +51,16 @@ function launcher(machine, command) {
         installed: true,
         run: ["cursor"],
       },
+      {
+        key: "cursor-alias",
+        installed: true,
+        run: ["/opt/agents/cursor-agent"],
+      },
+      {
+        key: "custom-agent",
+        installed: true,
+        run: ["custom-agent"],
+      },
     ],
 
     run: (action, args) => actions.push([action, args]),
@@ -71,17 +81,17 @@ function launcher(machine, command) {
   };
 }
 
-test("default launch filters unavailable providers and dispatches one expanded tab", async () => {
-  const { view, cx, agent, actions } = launcher("default-machine", "codex");
+test("default launch hides Cursor and can open Grok Build once", async () => {
+  const { view, cx, agent, actions } = launcher("default-machine", "grok-build");
   await cx.flush();
   assert.deepEqual(
     view.agents.map((entry) => entry.key),
-    ["codex", "cursor"],
+    ["grok-build", "custom-agent"],
   );
   view.agent = agent;
   view.start(null, cx);
   view.start(null, cx);
-  assert.deepEqual(actions, [["tab.new", { space: "selected", argv: ["codex"] }]]);
+  assert.deepEqual(actions, [["tab.new", { space: "selected", argv: ["grok-build"] }]]);
 });
 
 test("an installed agent without a model adapter can launch with its own command", async () => {
@@ -92,13 +102,13 @@ test("an installed agent without a model adapter can launch with its own command
     return { code: 1 };
   };
   await cx.flush();
-  view.agent = view.agents.find((entry) => entry.key === "cursor");
+  view.agent = view.agents.find((entry) => entry.key === "custom-agent");
   view.refreshModels(space, null, cx);
   view.start(null, cx);
   await cx.flush();
 
   assert.deepEqual(reads, []);
-  assert.deepEqual(actions, [["tab.new", { space: "selected", argv: ["cursor"] }]]);
+  assert.deepEqual(actions, [["tab.new", { space: "selected", argv: ["custom-agent"] }]]);
 });
 
 test("the launcher reuses a verified model catalog preloaded for its folder", async () => {

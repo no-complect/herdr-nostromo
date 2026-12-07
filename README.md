@@ -100,7 +100,7 @@ The command palette also offers **Orient Agent**, **Toggle Activity**, and **Rep
 
 [Watch the Space Details launcher (MP4)](media/agent-launch.mp4?raw=1)
 
-The launcher lists the agent CLIs Herdr recognizes on the selected machine. The clip shows eight installed choices.
+The launcher lists the agent CLIs Herdr recognizes on the selected machine.
 
 Earth, Calpamos, and Alpha Caeli V each acquire a planet lock. Their agents Luna, LV-426, and Alpha Caeli Vb enter orbit. Watch their signals travel across all three tethers. The clips use scripted agents, sample model catalogs, and sample activity history in Herdr.
 
