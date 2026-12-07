@@ -46,7 +46,7 @@ Nostromo puts you at the navigation console of a modified Lockmart CM-88B Bison 
 
 ## Watch out
 
-- The build uses the Herdr Desktop 0.1.18 mod interface and can use native activity timestamps on 0.1.19. For a complete install, use `python3 install.py` from the repository root with `herdr-app` on `PATH`. The installer stages and checks the bundled mods, copies the layout and theme, and merges layout-scoped shortcuts. Keep the shipped font and theme alongside the mods. In Settings → Look the layout title is **MU/TH/UR**. The command-line name is `nostromo`. [Installation](README.md#install)
+- The build uses the Herdr Desktop 0.1.18 mod interface and can use native activity timestamps on 0.1.19. Run `python3 install.py` from the repository root with `herdr-app` on `PATH`. The installer stages and checks the bundled mods, copies the layout and its assets, and merges layout-scoped shortcuts. Keep the shipped font and theme alongside the mods. Select **MU/TH/UR** in Settings → Look. The command-line name is `nostromo`. [Install and update](GUIDE.md#install-and-select-the-layout)
 
 - The chart is driven by live Herdr data. Keep shell and mod panes distinct from agents. Persist bearings by contact identity and keep the status readout height stable as extra context or COMMS data arrives. Test interaction and later renders in the window as well as the initial `herdr-app check`.
 

@@ -22,6 +22,8 @@ python3 install.py
 
 The installer checks both bundled mods, installs the layout, theme, artwork and shortcuts, and selects Nostromo if Herdr is running. If Herdr was closed, open it and select **MU/TH/UR** in **Settings → Look**. The command-line layout name is `nostromo`.
 
+For an existing installation, back up any conflicting files the installer lists before retrying. [Update an existing install](GUIDE.md#update-an-existing-install)
+
 The mods run local programs and can inspect files in the active workspace, including on a connected machine. On-demand model discovery calls installed agent CLIs. The communications inspector uses local thread history and delivery receipts to show message text when you inspect a pair. See the recipe for program and data access details. [Nostromo recipe](RECIPE.md#built-from)
 
 ## Explore Nostromo
