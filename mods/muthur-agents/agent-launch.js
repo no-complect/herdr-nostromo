@@ -34,6 +34,9 @@ const agentRowGap = 5;
 const agentHeadingHeight = 16;
 const agentHeadingGap = 5;
 const agentColumnWidth = 166;
+// Keep the dialog sized for seven rows when the installed roster is shorter.
+const fullRosterRows = 7;
+const fullRosterHeight = fullRosterRows * agentRowHeight + (fullRosterRows - 1) * agentRowGap;
 const modelRowHeight = 32;
 const positions = [
   {
@@ -592,19 +595,16 @@ export class AgentLaunch {
     const target = splitTarget(space, preferred);
     const count = this.agents?.length ?? 0;
     const rowsHeight = count * agentRowHeight + Math.max(0, count - 1) * agentRowGap;
-    const rowsAvailable = bodyLimit - agentHeadingHeight - agentHeadingGap;
-    const listLimit = stacked
-    ? Math.max(agentRowHeight, Math.floor(rowsAvailable / 2))
-    : rowsAvailable;
-    const scrollAgents = rowsHeight > listLimit;
+    const listLimit = Math.max(agentRowHeight, bodyLimit - agentHeadingHeight - agentHeadingGap);
+    const scrollAgents = !stacked && rowsHeight > listLimit;
+    const fillAgentColumn = !stacked && !scrollAgents && count >= fullRosterRows;
     const agents = v_flex()
       .id("launch-agent-list")
       .gap(agentRowGap)
       .min_w(0)
       .min_h(0)
-      .when(scrollAgents, (el) =>
-        (stacked ? el.h(listLimit) : el.max_h(listLimit)).overflow_y_scrollbar(),
-      )
+      .when(stacked, (el) => el.min_h(fullRosterHeight))
+      .when(scrollAgents, (el) => el.max_h(listLimit).overflow_y_scrollbar())
       .flex_none()
       .when(!stacked, (el) => el.w(agentColumnWidth));
     if (this.state === "error") {
@@ -640,6 +640,7 @@ export class AgentLaunch {
             .h(agentRowHeight)
             .px(10)
             .flex_none()
+            .when(fillAgentColumn, (el) => el.flex_grow_1())
             .when(Boolean(icon), (el) => el.child(icon.size(16).flex_none()))
             .child(label(agent.name.toUpperCase(), 12, selected ? amber : cyan).flex_1())
             .when(selected, (el) => el.child("◂"));
@@ -769,7 +770,7 @@ export class AgentLaunch {
       .gap(12)
       .flex_none()
       .items_stretch()
-      .when(!stacked && scrollAgents, (el) => el.min_h(listLimit))
+      .when(!stacked, (el) => el.min_h(scrollAgents ? listLimit : Math.min(fullRosterHeight, listLimit)))
       .child(agents)
       .child(options);
     const body = v_flex()
