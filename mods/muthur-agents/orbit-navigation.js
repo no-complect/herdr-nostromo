@@ -259,12 +259,12 @@ export function listenForOrbitCommands(cx) {
 }
 
 export function openDetails(space, agent = null, launcher = null, pair = null) {
-  const size = launcher ? { width: launcher.width } : { width: 0.84, height: 0.92 };
   openOverlay({
     mod: "muthur-agents",
     kind: "dialog",
     frame: "none",
-    ...size,
+    width: 0.84,
+    ...(launcher ? {} : { height: 0.92 }),
     props: {
       station: "details",
       space,

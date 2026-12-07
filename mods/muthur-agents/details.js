@@ -832,9 +832,6 @@ export class SpaceDetails {
       }
 
       openDetails(this.space, this.agent, {
-        width: this.width >= launcherWidth ? launcherWidth : 0.84,
-        // Herdr caps fit-to-content dialogs at 85% of the window. Leave room for the header.
-        bodyLimit: Math.max(100, Math.floor((this.height * 0.85) / 0.92) - 90),
         parentOverlay: overlay,
       });
     };
@@ -868,6 +865,7 @@ export class SpaceDetails {
       .w_full()
       .min_w(0)
       .min_h(0)
+      .when(Boolean(this.launcher), (el) => el.max_w(launcherWidth))
       .when(!this.launcher, (el) => el.h_full())
       .p(compact ? 12 : 14)
       .gap(compact ? 7 : 10)
@@ -914,14 +912,24 @@ export class SpaceDetails {
     }
 
     if (this.launcher) {
-      return frame.child(
-        this.launch.render(
-          spaceInfo,
-          agent?.agent.pane,
-          this.width < launcherStackAt,
-          this.launcher.bodyLimit,
-        ),
+      const zoom = settings().zoom || 1;
+      // Herdr caps fit-to-content dialogs at 85% of the window. Leave room for the header.
+      const bodyLimit = Math.max(100, Math.floor((window.viewport_size().height * 0.85) / zoom) - 90);
+      const form = this.launch.render(
+        spaceInfo,
+        agent?.agent.pane,
+        this.width < launcherStackAt,
+        bodyLimit,
       );
+      return h_flex()
+        .w_full()
+        .justify_center()
+        .on_mouse_down("left", ({ bounds, local_position }) => {
+          if (!bounds || !local_position) return;
+          if (Math.abs(local_position.x - bounds.width / 2) > (launcherWidth * zoom) / 2)
+            closeOverlay(props()?.overlay);
+        })
+        .child(frame.child(form));
     }
 
     const shells = group.filter((c) => c.kind === "pane" && c.terminal);
