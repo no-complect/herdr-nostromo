@@ -18,6 +18,7 @@ const modelCommands = new Map([
   ["antigravity", "antigravity"],
   ["hermes", "hermes"],
 ]);
+const cursorAgentNames = ["cursor", "cursor-agent"];
 export const defaultModel = { id: null, name: "Use agent default" };
 const launchCacheTtl = 60000;
 const launchCacheLimit = 32;
@@ -118,7 +119,12 @@ export function installedAgents(machine, cx, active, retry) {
     async () => {
       const list = await knownAgents({ on: machine });
       return list.filter(
-        (agent) => agent.installed && Array.isArray(agent.run) && agent.run.length,
+        (agent) =>
+          agent.installed &&
+          Array.isArray(agent.run) &&
+          agent.run.length &&
+          !cursorAgentNames.includes(agent.key) &&
+          !cursorAgentNames.includes(commandName(agent.run[0])),
       );
     },
     cx,

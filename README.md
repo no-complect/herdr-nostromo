@@ -96,11 +96,11 @@ The command palette also offers **Orient Agent**, **Toggle Activity**, and **Rep
 2. Choose an installed agent, then pick **Split right**, **Split down**, or **Expanded tab**.
 3. Pick a startup model or keep **Use agent default**, then select **Launch Agent**. Its moon appears in the Navigation Panel.
 
-![From Space Details, Start Agent opens a chooser for the agent CLI, pane placement, and startup model](media/agent-launch.webp)
+![A demo agent is selected from Space Details, launched with a sample model in a split pane, and shown as a moon](media/agent-launch.webp)
 
-[Watch the Space Details launcher (MP4)](media/agent-launch.mp4?raw=1)
+[Watch the agent launch walkthrough (MP4)](media/agent-launch.mp4?raw=1)
 
-The launcher lists the agent CLIs Herdr recognizes on the selected machine. The clip shows eight installed choices.
+The launcher lists the agent CLIs Herdr recognizes on the selected machine.
 
 Earth, Calpamos, and Alpha Caeli V each acquire a planet lock. Their agents Luna, LV-426, and Alpha Caeli Vb enter orbit. Watch their signals travel across all three tethers. The clips use scripted agents, sample model catalogs, and sample activity history in Herdr.
 

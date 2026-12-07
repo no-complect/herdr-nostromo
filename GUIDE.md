@@ -70,7 +70,7 @@ python3 "${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/muthur-agents/comms.py"
 
 The orientation shortcut and Space Details both start model discovery in the background. For supported agents, the picker can show a saved list while it refreshes. Lists are scoped to the agent, machine and launch folder. The default model can launch during discovery. A specific model becomes launchable after a current lookup confirms it. If the refresh fails, use **Retry** or launch with the agent default.
 
-Startup model discovery supports Claude Code, Codex, Pi, OpenCode, Grok, Antigravity and Hermes when installed. Hermes needs ACP support to report its catalog. Other agents with a launch command in Herdr use their configured defaults.
+Startup model discovery supports Claude Code, Codex, Pi, OpenCode, Grok, Antigravity and Hermes when installed. Hermes needs ACP support to report its catalog. The launcher skips Cursor. Other eligible agents with a launch command in Herdr use their configured defaults.
 
 ## Work in a terminal or inspector
 
