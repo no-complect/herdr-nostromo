@@ -96,9 +96,9 @@ The command palette also offers **Orient Agent**, **Toggle Activity**, and **Rep
 2. Choose an installed agent, then pick **Split right**, **Split down**, or **Expanded tab**.
 3. Pick a startup model or keep **Use agent default**, then select **Launch Agent**. Its moon appears in the Navigation Panel.
 
-![A demo agent is selected from Space Details, launched with a sample model in a split pane, and shown as a moon](media/agent-launch.webp)
+![From Space Details, Start Agent opens a chooser for the agent CLI, pane placement, and startup model](media/agent-launch.webp)
 
-[Watch the agent launch walkthrough (MP4)](media/agent-launch.mp4?raw=1)
+[Watch the Space Details launcher (MP4)](media/agent-launch.mp4?raw=1)
 
 The launcher lists the agent CLIs Herdr recognizes on the selected machine.
 
