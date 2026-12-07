@@ -12,11 +12,13 @@ python3 install.py
 
 The installer checks both bundled mods, installs the layout, theme, font and artwork, and merges the Nostromo shortcuts into the layout’s section of `keys.json`. It selects Nostromo if Herdr is running. Otherwise, open Herdr and choose **MU/TH/UR** in **Settings → Look**. Choose the default Herdr layout there to switch back. The command-line layout name is `nostromo`.
 
-The installer honors `HERDR_APP_HOME`, preserves existing layout bindings, and identifies locally edited package files before writing. When migrating a recognized older MU/TH/UR layout, it archives the retired layout under `backups/`.
-
-On upgrade, `python3 install.py --archive-retired` also moves unchanged files from older Nostromo mods into `backups/`. Local edits and files referenced by Herdr settings or layouts stay in place. Use the regular installer if a custom mod imports an older Nostromo file.
+The installer honors `HERDR_APP_HOME` and preserves existing shortcuts in the Nostromo layout’s section of `keys.json`.
 
 For arcade audio, run `python3 install.py --arcade-sounds`. A short rising [blip](mods/muthur-console/sounds/blip.mp3) signals that an agent finished. When an agent needs input, [three quick blips](mods/muthur-console/sounds/zap.mp3) rise in perfect fifths. Herdr shares these personal sound settings across layouts. Use **Settings → Alerts → Play** to preview either cue.
+
+### Update an existing install
+
+From the checkout you want to install, run `python3 install.py` again. If any installed files differ from the checkout, the installer lists them and stops before writing. Move the listed files to a backup folder outside Herdr’s configuration directory, then rerun the installer. After the update, reapply any customizations you want to keep.
 
 ## Use the Navigation Panel
 

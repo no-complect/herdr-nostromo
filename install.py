@@ -2,14 +2,13 @@
 """Install Nostromo and select it in an open Herdr window."""
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
-from tempfile import TemporaryDirectory, mkdtemp
+from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parent
@@ -22,10 +21,6 @@ PACKAGE_COPIES = {
     # Herdr restricts imports to a single mod. Keep one source for both views.
     Path("mods/muthur-agents/agent-workspace.js"): Path("mods/muthur-console/agent-workspace.js"),
 }
-LEGACY_LAYOUT = Path("layouts/muthur.json")
-LEGACY_SPACES_MOD = Path("mods/muthur-spaces")
-# Replace or archive a file only when it matches a previously shipped version.
-PREVIOUS_FILES = json.loads((ROOT / "install-history.json").read_text())
 
 
 def package_files():
@@ -73,13 +68,8 @@ def needs_install(source, target):
     if not target.is_symlink():
         if not target.exists():
             return True
-        if target.is_file():
-            content = target.read_bytes()
-            if content == source.read_bytes():
-                return False
-            previous = PREVIOUS_FILES.get(target.relative_to(HOME_DIR).as_posix(), ())
-            if previous and hashlib.sha256(content).hexdigest() in previous:
-                return True
+        if target.is_file() and target.read_bytes() == source.read_bytes():
+            return False
     raise FileExistsError(f"Nostromo would overwrite a different file at {target}.")
 
 
@@ -99,42 +89,7 @@ def install_file(source, target):
                 os.replace(staged, target)
 
 
-def known_previous_file(relative):
-    target = HOME_DIR / relative
-    hashes = PREVIOUS_FILES.get(relative.as_posix())
-    if not hashes:
-        return False
-    return (
-        not target.is_symlink()
-        and target.is_file()
-        and not any(
-            (HOME_DIR / directory).is_symlink() for directory in relative.parents if directory.parts
-        )
-        and hashlib.sha256(target.read_bytes()).hexdigest() in hashes
-    )
-
-
-def install_bindings(write=False, retire_previous=False):
-    # A keys file replaces Herdr's whole keymap. Seed a new home with Herdr
-    # Desktop 0.1.18's platform defaults, as an ordinary first launch would.
-    target = (HOME_DIR / "keys.json").resolve()
-    default = "keys.macos.json" if sys.platform == "darwin" else "keys.json"
-    original = target.read_bytes() if target.exists() else None
-    config = json.loads(
-        original if original is not None else (ROOT / "defaults" / default).read_bytes()
-    )
-    section_name = "layout:" + LAYOUT.stem
-    previous_name = "layout:" + LEGACY_LAYOUT.stem
-    if not isinstance(config, dict) or not all(
-        isinstance(config.get(name, {}), dict) for name in (section_name, previous_name)
-    ):
-        raise ValueError(f"Expected key binding sections in {target}")
-    legacy = HOME_DIR / LEGACY_LAYOUT
-    migrate_previous = known_previous_file(LEGACY_LAYOUT) or (
-        not legacy.exists() and not legacy.is_symlink()
-    )
-    previous = config.get(previous_name, {}) if migrate_previous else {}
-    section = config.get(section_name, {})
+def default_bindings():
     bindings = {
         f"ctrl-{shift}{i}": f"muthur-agents.{kind}-{i}"
         for i in range(1, 10)
@@ -156,19 +111,29 @@ def install_bindings(write=False, retire_previous=False):
                 for modifier, kind in (("cmd", "space"), ("ctrl", "agent"))
             }
         )
-    merged = bindings | previous | section
-    retire = migrate_previous and retire_previous and previous_name in config
-    if not write or (merged == section and not retire):
-        return
-    config[section_name] = merged
-    if retire:
-        del config[previous_name]
-    write_config(
-        target, original, config, backup_prefix="before-nostromo-keys-" if retire else None
+    return bindings
+
+
+def install_bindings(write=False):
+    # A keys file replaces Herdr's whole keymap. Seed a new home with Herdr
+    # Desktop 0.1.18's platform defaults, as an ordinary first launch would.
+    target = (HOME_DIR / "keys.json").resolve()
+    default = "keys.macos.json" if sys.platform == "darwin" else "keys.json"
+    original = target.read_bytes() if target.exists() else None
+    config = json.loads(
+        original if original is not None else (ROOT / "defaults" / default).read_bytes()
     )
+    section_name = "layout:" + LAYOUT.stem
+    if not isinstance(config, dict) or not isinstance(config.get(section_name, {}), dict):
+        raise ValueError(f"Expected a {section_name} key binding section in {target}.")
+    section = config.get(section_name, {})
+    merged = default_bindings() | section
+    if write and merged != section:
+        config[section_name] = merged
+        write_config(target, original, config)
 
 
-def write_config(target, original, config, backup_prefix=None):
+def write_config(target, original, config):
     target.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=target.parent) as directory:
         staged = Path(directory) / target.name
@@ -181,12 +146,6 @@ def write_config(target, original, config, backup_prefix=None):
                 raise RuntimeError(
                     f"{target} changed during installation. Run the installer again."
                 )
-            if backup_prefix:
-                backups = HOME_DIR / "backups"
-                backups.mkdir(exist_ok=True)
-                backup = Path(mkdtemp(prefix=backup_prefix, dir=backups)) / target.name
-                shutil.copy2(target, backup)
-                print(f"Saved the previous layout keymap in {backup}.")
             shutil.copymode(target, staged)
             os.replace(staged, target)
 
@@ -207,126 +166,27 @@ def install_sounds():
         write_config(target, original, config)
 
 
-def archive_muthur_layout():
-    if not known_previous_file(LEGACY_LAYOUT):
-        return
-    preview = LEGACY_LAYOUT.with_suffix(".png")
-    theme = Path("themes/muthur.json")
-    candidates = [LEGACY_LAYOUT]
-    # Keep any artwork another layout or the user's theme setting still uses.
-    configs = [HOME_DIR / "settings.json", *(HOME_DIR / "layouts").glob("*.json")]
-    try:
-        values = [
-            json.loads(file.read_text())
-            for file in configs
-            if file.exists() and file != HOME_DIR / LEGACY_LAYOUT
-        ]
-    except (OSError, ValueError):
-        values = None
-    if values is not None and all(isinstance(value, dict) for value in values):
-        if not any(value.get("preview") == preview.as_posix() for value in values):
-            candidates.append(preview)
-        themes = [value.get("theme") for value in values]
-        if not any(
-            theme.stem in (choice.values() if isinstance(choice, dict) else (choice,))
-            for choice in themes
-        ):
-            candidates.append(theme)
-    backups = HOME_DIR / "backups"
-    backups.mkdir(exist_ok=True)
-    archive = Path(mkdtemp(prefix="muthur-before-nostromo-", dir=backups))
-    for name in candidates:
-        if known_previous_file(name):
-            target = archive / name
-            target.parent.mkdir(exist_ok=True)
-            (HOME_DIR / name).rename(target)
-    print(f"Archived the previous MU/TH/UR layout in {archive}.")
-
-
-def archive_paths(retired, prefix):
-    backups = HOME_DIR / "backups"
-    backups.mkdir(exist_ok=True)
-    archive = Path(mkdtemp(prefix=prefix, dir=backups))
-    for name in retired:
-        target = archive / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        (HOME_DIR / name).rename(target)
-    return archive
-
-
-def config_strings(value):
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, dict):
-        for child in value.values():
-            yield from config_strings(child)
-    elif isinstance(value, list):
-        for child in value:
-            yield from config_strings(child)
-
-
-def archive_retired_mod_files(payload):
-    current_mods = {("mods", mod) for mod in MODS}
-    retired = [
-        path
-        for path in map(Path, PREVIOUS_FILES)
-        if path.parts[:2] in current_mods and path not in payload and known_previous_file(path)
-    ]
-
-    # Move the old mod as a unit. A local addition or edit keeps it installed.
-    spaces = HOME_DIR / LEGACY_SPACES_MOD
-    if spaces.is_dir() and not spaces.is_symlink():
-        entries = list(spaces.iterdir())
-        if entries and all(
-            known_previous_file(LEGACY_SPACES_MOD / entry.name) for entry in entries
-        ):
-            retired.append(LEGACY_SPACES_MOD)
-
-    if not retired:
-        return
-
-    configs = [HOME_DIR / "settings.json", *(HOME_DIR / "layouts").glob("*.json")]
-    try:
-        references = {
-            value
-            for file in configs
-            if file.exists()
-            for value in config_strings(json.loads(file.read_text()))
-        }
-    except (OSError, ValueError) as error:
-        print(f"Kept retired mod files because a Herdr configuration could not be read. {error}")
-        return
-
-    home = Path(os.path.normpath(HOME_DIR.absolute()))
-    paths = {Path(os.path.normpath(value.replace("\\", "/"))) for value in references}
-    paths = {path.relative_to(home) if path.is_relative_to(home) else path for path in paths}
-    retired = [path for path in retired if not any(ref.is_relative_to(path) for ref in paths)]
-    if LEGACY_SPACES_MOD in retired and LEGACY_SPACES_MOD.name in references:
-        retired.remove(LEGACY_SPACES_MOD)
-    if retired:
-        archive = archive_paths(retired, "nostromo-retired-mods-")
-        print(f"Archived retired Nostromo mod files in {archive}.")
-
-
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--arcade-sounds",
         action="store_true",
         help="Use the Nostromo blip and rising three-blip alert as Herdr's personal sounds.",
     )
-    parser.add_argument(
-        "--archive-retired",
-        action="store_true",
-        help="Back up unchanged files from older Nostromo mods that this layout no longer ships.",
-    )
-    options = parser.parse_args()
+    options = parser.parse_args(argv)
     app = shutil.which("herdr-app")
     if not app:
         raise RuntimeError("Install Herdr Desktop and make herdr-app available on PATH.")
     payload = {file: ROOT / PACKAGE_COPIES.get(file, file) for file in package_files()}
+    conflicts = []
     for file, source in payload.items():
-        needs_install(source, HOME_DIR / file)
+        try:
+            needs_install(source, HOME_DIR / file)
+        except FileExistsError as error:
+            conflicts.append(str(error))
+    if conflicts:
+        conflicts.append("Move the listed files to a backup location before retrying.")
+        raise FileExistsError("\n".join(conflicts))
 
     install_bindings()
 
@@ -350,14 +210,11 @@ def main():
 
     if subprocess.run([app, "status"], capture_output=True).returncode:
         print("Installed Nostromo. Open Herdr and select nostromo in Settings → Look.")
-    else:
-        subprocess.run([app, "do", "layout.switch", "--name", LAYOUT.stem], check=True)
-        archive_muthur_layout()
-        install_bindings(write=True, retire_previous=True)
-        print("Selected Nostromo. Choose main in Settings → Look to switch back.")
+        return False
 
-    if options.archive_retired:
-        archive_retired_mod_files(payload)
+    subprocess.run([app, "do", "layout.switch", "--name", LAYOUT.stem], check=True)
+    print("Selected Nostromo. Choose main in Settings → Look to switch back.")
+    return True
 
 
 if __name__ == "__main__":
