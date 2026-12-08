@@ -123,3 +123,13 @@ This sets Herdr’s **agent finished** and **agent needs input** sounds across a
 For the **CTX** meter and Context Explorer, install [Herdr Context Facey](https://github.com/no-complect/herdr-context-facey).
 
 The optional terminal renderer patch adds phosphor glow to individual glyphs. Apply it to the Herdr Desktop 0.1.18 source with `git apply /path/to/native-crt-bloom.patch`, build Herdr, and run that build with `HERDR_CRT_BLOOM=1`. [Native CRT patch](patches/native-crt-bloom.patch)
+
+## License and usage
+
+The licenses below apply to the listed components. A repository-wide license is unspecified.
+
+- **Bundled mods.** `muthur-agents` and `muthur-console` are licensed under Apache License 2.0. The Activity inspector adapts Herdr Desktop’s shipped agent list and sort menu. If you redistribute the mods, include the license and applicable notices, and mark any files you change. [Agents mod license](mods/muthur-agents/LICENSE) · [Console mod license](mods/muthur-console/LICENSE) · [Herdr Desktop source](https://github.com/herdrdev/herdr-app)
+- **Departure Mono.** Helena Zhang’s font is licensed under the SIL Open Font License 1.1. Include the copyright notice and license when you redistribute the font, and keep the font under the OFL. [Font license](mods/muthur-console/fonts/LICENSE)
+- **Provider icons.** The artwork adapted from LobeHub’s Lobe Icons is MIT-licensed. Preserve the copyright and license notice when redistributing it. The logos identify their respective providers. [Icon license](mods/muthur-agents/providers/LICENSE) · [Lobe Icons](https://github.com/lobehub/lobe-icons)
+
+Nostromo runs in Herdr Desktop. Install and configure each agent CLI on the machine where it will run. See the guide for model discovery and cross-space communications requirements, and the optional additions for the context meter, terminal bloom, and alert sounds. [Installation](#install) · [Launcher and communications guide](GUIDE.md#inspect-a-space-and-launch-an-agent) · [Optional additions](#optional-additions)
