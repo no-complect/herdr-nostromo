@@ -13,6 +13,7 @@ import {
   updates,
   window as appWindow,
 } from "herdr";
+import { Standby } from "./standby.js";
 import Files from "./files.js";
 import Changes from "./changes.js";
 import { AgentWorkspace } from "./agent-workspace.js";
@@ -360,6 +361,7 @@ function paneHeader(t, p, directory, terminal) {
 export default class MuthurConsole extends View {
   init(_props, cx) {
     const station = props()?.station;
+    if (station === "standby") this.standby = new Standby();
     if (station === "pane") this.workspace = new AgentWorkspace(cx);
     if (station === "files" || station === "changes") {
       this.inspector = station === "files" ? new Files() : new Changes();
@@ -368,6 +370,7 @@ export default class MuthurConsole extends View {
   }
 
   render(cx) {
+    if (this.standby) return this.standby.render();
     if (this.inspector) {
       const main = workBody()?.children?.find((node) => node.id === "main");
       return this.inspector.render(cx, main?.content?.pane?.header?.height ?? 32);

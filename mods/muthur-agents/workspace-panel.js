@@ -50,8 +50,14 @@ export class WorkspacePanels {
   }
 
   sync() {
+    const root = layout();
     const space = spaces().find((space) => space.active);
-    const { panel, body, enabled } = workspacePanel(layout());
+    const work = findLayoutNode(root, "work");
+    const child = space ? "work-body" : "standby";
+    if (work?.type === "stack" && work.active !== child && findLayoutNode(work, "standby"))
+      run("layout.select", { stack: "work", child });
+
+    const { panel, body, enabled } = workspacePanel(root);
     if (!space || !panel) return;
 
     const current = panel.hidden ? null : (body?.active ?? null);
