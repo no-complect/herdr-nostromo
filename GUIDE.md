@@ -22,6 +22,8 @@ From the checkout you want to install, run `python3 install.py` again. If any in
 
 ## Use the Navigation Panel
 
+When the last space closes, the work area shows the Nostromo crew insignia and a pulsing cursor. Press **⌘N** on macOS or **Ctrl+Shift+N** on Linux and Windows to create a space. In a small window, only the prompt and cursor appear.
+
 The **USCSS NOSTROMO | NAVIGATION** masthead sits above the chart. Use **+** to create a space or the chevron to fold the Navigation Panel. The readout below the chart identifies the current lock. For a space it gives agent and pane counts. For an agent it shows the provider icon, thread title and status.
 
 | On the chart | What it means |

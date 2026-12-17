@@ -62,7 +62,8 @@
         },
         {
           "id": "work",
-          "type": "column",
+          "type": "stack",
+          "active": "work-body",
           "resizable": false,
           "background": {
             "image": "mods/muthur-console/pixels/phosphor-glass.png",
@@ -151,6 +152,15 @@
                   ]
                 }
               ]
+            },
+            {
+              "id": "standby",
+              "type": "block",
+              "background": "#0107035c",
+              "content": {
+                "mod": "muthur-console",
+                "props": { "station": "standby" }
+              }
             }
           ]
         }
